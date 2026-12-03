@@ -5,6 +5,8 @@ import { eventsController } from "./events.controller";
 
 const router = Router();
 
+router.get("/", eventsController.getEvents);
+router.get("/:id", eventsController.getEventById);
 router.post(
   "/",
   authenticate,

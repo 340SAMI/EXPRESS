@@ -15,6 +15,11 @@ export interface CreatedEvent extends QueryResultRow {
   updated_at: Date;
 }
 
+export interface EventWithOrganizerRow extends CreatedEvent {
+  organizer_name: string;
+  organizer_email: string;
+}
+
 export interface CreateEventInput {
   title: string;
   description: string;

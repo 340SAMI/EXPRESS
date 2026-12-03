@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { createEvent } from "./events.service";
+import { createEvent, getEventById, getEvents } from "./events.service";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -87,4 +87,60 @@ const createEventHandler = async (req: Request, res: Response) => {
   }
 };
 
-export const eventsController = { createEvent: createEventHandler };
+const getEventsHandler = async (req: Request, res: Response) => {
+  const search = req.query.search;
+  const searchValue = typeof search === "string" ? search : undefined;
+  if (search !== undefined && typeof search !== "string") {
+    sendValidationError(res, "search", "Must be a string");
+    return;
+  }
+
+  try {
+    const events = await getEvents(searchValue);
+    res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully",
+      data: events,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+const getEventByIdHandler = async (req: Request, res: Response) => {
+  const idParam = req.params.id;
+  const id = typeof idParam === "string" ? Number(idParam) : Number.NaN;
+  if (
+    typeof idParam !== "string" ||
+    !/^\d+$/.test(idParam) ||
+    !Number.isSafeInteger(id) ||
+    id <= 0
+  ) {
+    sendValidationError(res, "id", "Must be a valid positive integer");
+    return;
+  }
+
+  try {
+    const event = await getEventById(id);
+    if (!event) {
+      res.status(404).json({ success: false, message: "Event not found" });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully",
+      data: event,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+export const eventsController = {
+  createEvent: createEventHandler,
+  getEvents: getEventsHandler,
+  getEventById: getEventByIdHandler,
+};
