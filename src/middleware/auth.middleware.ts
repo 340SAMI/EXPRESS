@@ -1,5 +1,5 @@
 import type { RequestHandler, Response } from "express";
-import jwt, { JsonWebTokenError, type JwtPayload } from "jsonwebtoken";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 import config from "../config";
 import type { UserRole } from "../modules/auth/type.auth";
 
@@ -35,12 +35,8 @@ export const authenticate: RequestHandler = (req, res, next) => {
   let decoded: string | JwtPayload;
   try {
     decoded = jwt.verify(token, config.jwt_secret);
-  } catch (error) {
-    if (error instanceof JsonWebTokenError) {
-      sendUnauthorized(res);
-      return;
-    }
-    next(error);
+  } catch {
+    sendUnauthorized(res);
     return;
   }
 
