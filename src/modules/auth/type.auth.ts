@@ -6,3 +6,8 @@ export interface RegisterUserInput {
   password: string;
   role?: UserRole;
 }
+
+export interface LoginUserInput {
+  email: string;
+  password: string;
+}

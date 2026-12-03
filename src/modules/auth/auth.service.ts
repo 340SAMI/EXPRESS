@@ -1,7 +1,9 @@
 import bcrypt from "bcrypt";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import type { QueryResultRow } from "pg";
+import config from "../../config";
 import { pool } from "../../db";
-import type { RegisterUserInput, UserRole } from "./type.auth";
+import type { LoginUserInput, RegisterUserInput, UserRole } from "./type.auth";
 
 interface RegisteredUser extends QueryResultRow {
   id: number;
@@ -12,7 +14,16 @@ interface RegisteredUser extends QueryResultRow {
   updated_at: Date;
 }
 
+interface LoginUser extends QueryResultRow {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
 export class DuplicateEmailError extends Error {}
+export class InvalidCredentialsError extends Error {}
 
 export const registerUser = async (input: RegisterUserInput) => {
   const existingUser = await pool.query(
@@ -38,4 +49,38 @@ export const registerUser = async (input: RegisterUserInput) => {
    
     throw error;
   }
+};
+
+export const authenticateUser = async (input: LoginUserInput) => {
+  const result = await pool.query<LoginUser>(
+    `SELECT id, name, email, password, role
+     FROM users
+     WHERE email = $1`,
+    [input.email],
+  );
+  const user = result.rows[0];
+
+  if (!user || !(await bcrypt.compare(input.password, user.password))) {
+    throw new InvalidCredentialsError();
+  }
+  const jwtSecret = config.jwt_secret;
+  if (!jwtSecret) throw new Error("JWT_SECRET is required");
+
+    const payload = { id: user.id, role: user.role };
+
+    const accessToken = jwt.sign(payload, jwtSecret,
+      {
+        expiresIn: config.jwt_expires_in as NonNullable<SignOptions["expiresIn"]>,
+      },
+    );
+
+  return {
+    accessToken,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  };
 };
