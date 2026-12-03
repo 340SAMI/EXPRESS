@@ -1,4 +1,4 @@
- import express, { Application, Request, Response } from "express"
+ import express,{ type Application, type Request, type Response }  from "express"
 import { authRoute } from "./modules/auth/auth.route";
  
  const app : Application= express()
