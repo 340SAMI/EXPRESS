@@ -13,5 +13,7 @@ router.post(
   requireRole("organizer"),
   eventsController.createEvent,
 );
+router.patch("/:id", authenticate, eventsController.updateEvent);
+router.delete("/:id", authenticate, eventsController.deleteEvent);
 
 export const eventsRoute = router;
