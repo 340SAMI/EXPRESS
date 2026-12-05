@@ -7,6 +7,7 @@ import {
   updateEvent,
 } from "./events.service";
 import type { UpdateEventInput } from "./type.events";
+import { isRecord, sendValidationError } from "../../utils/requestValidation";
 
 const updateableEventFields = new Set([
   "title",
@@ -17,21 +18,6 @@ const updateableEventFields = new Set([
   "total_seats",
   "price",
 ]);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const sendValidationError = (
-  res: Response,
-  field: string,
-  message: string,
-) => {
-  res.status(400).json({
-    success: false,
-    message: "Validation Error",
-    errors: [{ field, message }],
-  });
-};
 
 const parseEventId = (req: Request, res: Response): number | undefined => {
   const idParam = req.params.id;

@@ -97,9 +97,9 @@ export const getEventById = async (id: number) => {
 
 export const updateEvent = async (
   id: number,
-  user: { id: number; role: UserRole },
+  user : NonNullable<Express.Request["user"]>,
   input: UpdateEventInput,
-): Promise<UpdateEventResult> => {
+) => {
   const client = await pool.connect();
 
   try {

@@ -5,21 +5,7 @@ import {
   InvalidCredentialsError,
   registerUser,
 } from "./auth.service";
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const sendValidationError = (
-  res: Response,
-  field: string,
-  message: string,
-) => {
-  res.status(400).json({
-    success: false,
-    message: "Validation Error",
-    errors: [{ field, message }],
-  });
-};
+import { isRecord, sendValidationError } from "../../utils/requestValidation";
 
 const signUpuser = async (req: Request, res: Response) => {
   const body = isRecord(req.body) ? req.body : {};
