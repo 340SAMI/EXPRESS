@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { createBooking } from "./bookings.service";
+import { cancelBooking, createBooking, getBookings } from "./bookings.service";
 import { isRecord, sendValidationError } from "../../utils/requestValidation";
 
 const createBookingHandler = async (req: Request, res: Response) => {
@@ -71,4 +71,83 @@ const createBookingHandler = async (req: Request, res: Response) => {
   }
 };
 
-export const bookingsController = { createBooking: createBookingHandler };
+const getBookingsHandler = async (req: Request, res: Response) => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  try {
+    const bookings = await getBookings(req.user.id);
+    res.status(200).json({
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: bookings,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+const cancelBookingHandler = async (req: Request, res: Response) => {
+  const idParam = req.params.id;
+  const id = typeof idParam === "string" ? Number(idParam) : Number.NaN;
+  if (
+    typeof idParam !== "string" ||
+    !/^\d+$/.test(idParam) ||
+    !Number.isSafeInteger(id) ||
+    id <= 0
+  ) {
+    sendValidationError(res, "id", "Must be a valid positive integer");
+    return;
+  }
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  try {
+    const result = await cancelBooking(id, req.user.id);
+    if (result.status === "not_found") {
+      res.status(404).json({ success: false, message: "Booking not found" });
+      return;
+    }
+    if (result.status === "forbidden") {
+      res.status(403).json({
+        success: false,
+        message: "Booking belongs to another user",
+      });
+      return;
+    }
+    if (result.status === "already_cancelled") {
+      res.status(409).json({
+        success: false,
+        message: "Booking is already cancelled",
+      });
+      return;
+    }
+    if (result.status === "event_passed") {
+      res.status(400).json({
+        success: false,
+        message: "Cannot cancel a booking after the event has started",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result.booking,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+export const bookingsController = {
+  createBooking: createBookingHandler,
+  getBookings: getBookingsHandler,
+  cancelBooking: cancelBookingHandler,
+};

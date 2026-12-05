@@ -91,7 +91,6 @@ const loginUser = async (req: Request, res: Response) => {
       secure: false,
       sameSite: "lax",
     });
-    console.log(res.cookie)
     res.status(200).json({
       success: true,
       message: "Login successful",

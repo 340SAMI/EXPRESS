@@ -11,7 +11,7 @@ export interface CreatedBooking extends QueryResultRow {
   attendee_id: number;
   tickets_booked: number;
   total_price: string;
-  status: "confirmed";
+  status: "confirmed" | "cancelled";
   created_at: Date;
   updated_at: Date;
 }

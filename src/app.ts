@@ -1,8 +1,8 @@
  import express,{ type Application, type Request, type Response }  from "express"
  import cookieParser from "cookie-parser";
 import { authRoute } from "./modules/auth/auth.route";
- import { eventsRoute } from "./modules/events/events.route";
- import { bookingsRoute } from "./modules/bookings/bookings.route";
+import { eventsRoute } from "./modules/events/events.route";
+import { bookingsRoute } from "./modules/bookings/bookings.route";
  
  const app : Application= express()
 
@@ -21,6 +21,5 @@ app.get('/', (req : Request, res: Response) => {
         message : "this is the root",
     })
 })
-
 
 export default app
